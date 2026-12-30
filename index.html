@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-look="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Software bookshelf</title>
-<meta name="claude:search" content="A bilingual English and French study app for software books. Pick a book, unfold its mind maps, read each concept at four depths, play with animated diagrams, search the glossary and revise with flash cards.">
+<meta name="claude:search" content="A bilingual English and French course platform for software books. Each book becomes chapters of short lessons with a story, an animated diagram to play with, a mind map, a check and flash cards. Calm dark interface with progress, levels and streaks.">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header>
-  <nav>
-    <a href="#home" data-nav="home"></a>
-    <a href="#review" data-nav="review"></a>
-    <button id="lang" type="button"></button>
-  </nav>
+  <a href="#home" data-nav="home"></a>
+  <a href="#review" data-nav="review"></a>
+  <span id="score"></span>
+  <button id="look" type="button"></button>
+  <button id="lang" type="button"></button>
 </header>
 <main id="main" tabindex="-1"></main>
 <noscript>This app needs JavaScript. / Cette application a besoin de JavaScript.</noscript>
@@ -22,7 +22,10 @@
 <script src="js/core.js"></script>
 <script src="js/mindmap.js"></script>
 <script src="js/scene.js"></script>
-<!-- One line per book. See README.md for the format. -->
+<script src="js/review.js"></script>
+<script src="js/pages.js"></script>
+<script src="js/lesson.js"></script>
+<!-- One line per file of a book, book.js first. See README.md. -->
 <!-- BOOKS -->
 <script src="books/ddia/book.js"></script>
 <script src="books/ddia/ch01.js"></script>

@@ -4,15 +4,18 @@ A bookshelf for learning software concepts, in English and French. Plain HTML, C
 
 Books are added only when chosen by the owner. On the shelf: *Designing Data-Intensive Applications* (Martin Kleppmann, O’Reilly, 2017).
 
-## What each book gets
+## How it works
 
-- **A main mind map** of the whole book, as a tree: book, parts, chapters, concepts, and the key idea of each. Words on every line say how one leads to the next. A Recall mode hides the cards.
-- **A page per chapter and per concept**, each with its own tree.
-- **Four depths per concept**: 10 seconds, like I'm 5, the ideas (mind map, each idea with the passage behind it), and the book (exact pages, printed and PDF).
-- **Case studies** told step by step.
-- **An animated scene** you can operate, where a concept has something to show.
+Each book is a course: parts, chapters, then short lessons in the book's order.
+
+- **A lesson has four steps**: the story told simply, the ideas, a check, and the book (exact pages, printed and PDF). An animated drawing or a mind map sits beside the text. Every idea opens the passage behind it.
+- **A mind map** of the whole book, as a tree. Words on the lines say how one concept leads to the next. A Recall mode hides the cards. Each chapter has its own tree too.
+- **Case studies** told step by step, with a page that lists them all.
 - **A glossary** you can search, in both languages.
-- **A quick check** and **flash cards** in rounds of 15, which come back after 1, 3, 7, 14 then 30 days.
+- **Flash cards** in rounds of 15, which come back after 1, 3, 7, 14 then 30 days.
+- **Points, levels and a daily streak**, so long reading stays motivating. A check passed first time gives 50 points, a later try 30, a card you knew 5.
+
+Colours are muted for long sessions: dark by default, with a light look in the top bar.
 
 Progress is saved in the browser you use, so it does not follow you between devices.
 

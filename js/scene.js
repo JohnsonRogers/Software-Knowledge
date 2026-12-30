@@ -9,7 +9,7 @@
 //   s.text(x, y, text, class)        a loose label, centred on x, y
 //   s.bar(x, base, w, h, text)       a chart bar standing on "base", with set(height, text)
 //     All return a thing: { x, y (its centre), say(text), cls(name, on), move(x, y, ms), remove() }
-//     Useful classes: on (blue), good (green edge), bad (red edge), off (faded)
+//     Useful classes: on (accent colour), good (green edge), bad (red edge), off (faded)
 //   s.line(a, b)                     a wire between two things; returns the SVG line
 //   await s.fly(a, b, text, ms)      a parcel that travels from one thing to another
 //   await s.wait(ms)
