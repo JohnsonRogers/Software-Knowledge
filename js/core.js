@@ -1,0 +1,61 @@
+// Shared helpers: language, saved progress, safe text.
+const BOOKS = [];
+
+const store = {
+  key: 'bookshelf-v1',
+  data: { lang: null, level: 1, done: {}, cards: {} },
+  load() {
+    try { Object.assign(this.data, JSON.parse(localStorage.getItem(this.key)) || {}); } catch {}
+    this.data.lang ||= (navigator.language || 'en').startsWith('fr') ? 'fr' : 'en';
+  },
+  save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch {} },
+};
+store.load();
+
+const UI = {
+  shelf: ['My shelf', 'Mon étagère'],
+  review: ['Revision', 'Révision'],
+  otherLang: ['Français', 'English'],
+  emptyTitle: ['Your shelf is ready', 'Votre étagère est prête'],
+  emptyText: ['No books yet. Each book you choose will appear here as a spine you can open.',
+    'Aucun livre pour l’instant. Chaque livre que vous choisirez apparaîtra ici, prêt à être ouvert.'],
+  homeTitle: ['Which book today?', 'Quel livre aujourd’hui ?'],
+  chaptersDone: ['{0} of {1} understood', '{0} sur {1} compris'],
+  bigPicture: ['The big picture', 'Vue d’ensemble'],
+  mapHelp: ['Tap a branch to unfold it. Tap an idea to go to it.', 'Touchez une branche pour la déplier. Touchez une idée pour y aller.'],
+  path: ['Take it one concept at a time', 'Avancez un concept à la fois'],
+  open: ['Open this concept', 'Ouvrir ce concept'],
+  depth: ['How deep?', 'Quelle profondeur ?'],
+  levels: [['10 seconds', 'Like I’m 5', 'The ideas', 'The book'], ['10 secondes', 'Comme à 5 ans', 'Les idées', 'Le livre']],
+  story: ['This picture is ours, made to help you remember. It is not in the book.', 'Cette image est de nous, pour vous aider à retenir. Elle n’est pas dans le livre.'],
+  proof: ['Where the book says it', 'Où le livre le dit'],
+  ours: ['Our translation', 'Notre traduction'],
+  original: ['Original wording', 'Texte original'],
+  readAt: ['Read it in the book', 'À lire dans le livre'],
+  passages: ['The passages behind this page', 'Les passages derrière cette page'],
+  check: ['Quick check', 'Petit test'],
+  right: ['Yes.', 'Oui.'], wrong: ['Not quite.', 'Pas tout à fait.'],
+  next: ['Next concept', 'Concept suivant'], back: ['Back to the book', 'Retour au livre'],
+  noCards: ['No cards yet', 'Aucune carte pour l’instant'],
+  noCardsText: ['Every book added to your shelf brings its own flash cards here.', 'Chaque livre ajouté à l’étagère apporte ses cartes mémoire ici.'],
+  allBooks: ['All books', 'Tous les livres'],
+  left: ['{0} to go', 'Encore {0}'],
+  flip: ['Show the answer', 'Voir la réponse'],
+  again: ['Not yet', 'Pas encore'], good: ['I knew it', 'Je savais'],
+  allDone: ['All caught up', 'Tout est à jour'],
+  nextDue: ['Next cards on {0}.', 'Prochaines cartes le {0}.'],
+  practice: ['Practise them all anyway', 'Tout revoir quand même'],
+  seeConcept: ['See the concept', 'Voir le concept'],
+  play: ['Play', 'Lancer'],
+  missing: ['That page does not exist', 'Cette page n’existe pas'],
+};
+const L = () => (store.data.lang === 'fr' ? 1 : 0);
+const t = (k, ...a) => a.reduce((s, v, i) => s.replace(`{${i}}`, v), UI[k][L()]);
+// Book text is written as {en, fr}
+const tr = v => (v && typeof v === 'object' && !Array.isArray(v) ? v[store.data.lang] : v) ?? '';
+
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+// Tiny inline format for book text: **bold** and `code`
+const rich = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+const paras = v => [].concat(tr(v)).map(p => `<p>${rich(p)}</p>`).join('');
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
