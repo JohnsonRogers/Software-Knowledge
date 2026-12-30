@@ -1,48 +1,73 @@
-// node tools/check.js
-// Fails if any book is incomplete in English or French, or if a quote is not
-// word for word in the source text. Source texts live in sources/<book>/<concept>.<lang>.txt
-// and stay on your machine (git ignores them), since most books may not be republished.
+// node tools/check.js [file.js]
+// Fails if anything is missing in English or French, or if a quote is not word for word
+// on the page it cites. Page texts live in sources/<book>/pNNN.txt (printed page numbers)
+// and stay on your machine: git ignores them, since most books may not be republished.
 const fs = require('fs'), path = require('path');
-const root = path.resolve(process.argv[2] || path.join(__dirname, '..'));
+const root = path.join(__dirname, '..'), only = process.argv[2] && path.basename(process.argv[2]);
 const errors = [], BOOKS = [];
 const bad = (where, msg) => errors.push(`${where}: ${msg}`);
-const dir = path.join(root, 'books');
-const files = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
 const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-for (const f of files) {
-  new Function('BOOKS', fs.readFileSync(path.join(dir, f), 'utf8'))(BOOKS);
-  if (!page.includes(`src="books/${f}"`)) bad(f, 'not listed in index.html');
+const from = new Map();
+const chapter = (id, ch) => { BOOKS.find(b => b.id === id).chapters.push(ch); from.set(ch, chapter.file); };
+for (const dir of fs.readdirSync(path.join(root, 'books'))) {
+  const files = fs.readdirSync(path.join(root, 'books', dir)).filter(f => f.endsWith('.js'));
+  for (const f of ['book.js', ...files.filter(f => f !== 'book.js').sort()]) {
+    chapter.file = f;
+    new Function('BOOKS', 'chapter', fs.readFileSync(path.join(root, 'books', dir, f), 'utf8'))(BOOKS, chapter);
+    if (!only && !page.includes(`src="books/${dir}/${f}"`)) bad(f, 'not listed in index.html');
+  }
 }
 const both = (where, o, keys) => keys.forEach(k => ['en', 'fr'].forEach(l => {
-  if (!o[k]?.[l]?.length) bad(where, `${k}.${l} is missing`);
+  if (!o?.[k]?.[l]?.length) bad(where, `${k}.${l} is missing`);
 }));
-const flat = s => s.normalize('NFC').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[*`]/g, '').replace(/\s+/g, ' ');
-const unique = (where, list) => { if (new Set(list).size < list.length) bad(where, 'duplicate id'); };
-let quotes = 0;
-unique('books', BOOKS.map(b => b.id));
+// Line breaks split words and hyphens, so both are ignored when comparing
+const flat = s => s.normalize('NFKC').replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[*`\s\u2010\u2011-]/g, '');
+const cache = {};
+const text = (b, p) => cache[b.id + p] ??= (() => {
+  const f = path.join(root, 'sources', b.id, `p${String(p).padStart(3, '0')}.txt`);
+  return fs.existsSync(f) ? flat(fs.readFileSync(f, 'utf8')) : null;
+})();
+const unique = (where, list) => list.forEach((x, i) => { if (list.indexOf(x) < i) bad(where, `duplicate id "${x}"`); });
+const slug = (w, id) => { if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) bad(w, 'id must be lowercase words joined by single hyphens'); };
+const inChapter = (w, ch, p) => { if (![].concat(p).every(n => n >= ch.p[0] && n <= ch.p[1])) bad(w, `page ${p} is outside the chapter`); };
+let quotes = 0, words = 0;
 for (const b of BOOKS) {
   both(b.id, b, ['title', 'line', 'story']);
-  if (!b.author || !b.url || !b.color) bad(b.id, 'author, url and color are required');
-  if (!b.editions?.length) { bad(b.id, 'editions is required, original language first'); continue; }
-  unique(b.id, b.concepts.map(c => c.id));
-  for (const c of b.concepts) {
-    const w = `${b.id}/${c.id}`;
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.id)) bad(w, 'id must be lowercase words joined by single hyphens');
-    both(w, c, ['title', 'line', 'story', 'ref', 'url']);
-    both(`${w} quiz`, c.quiz, ['q', 'why']);
-    c.quiz.options.forEach((o, i) => both(`${w} quiz option ${i}`, { o }, ['o']));
-    if (!c.quiz.options[c.quiz.answer]) bad(w, 'quiz answer does not exist');
-    unique(`${w} cards`, c.cards.map(k => k.id));
-    c.cards.forEach(k => both(`${w} card ${k.id}`, k, ['q', 'a']));
-    c.ideas.forEach((i, n) => both(`${w} idea ${n}`, i, ['group', 'label', 'text', 'quote', 'ref']));
-    for (const l of b.editions) {
-      const f = path.join(root, 'sources', b.id, `${c.id}.${l}.txt`);
-      if (!fs.existsSync(f)) { bad(w, `no source text to check against (${path.relative(root, f)})`); continue; }
-      const text = flat(fs.readFileSync(f, 'utf8'));
-      c.ideas.forEach((i, n) => { quotes++; if (!text.includes(flat(i.quote?.[l] || '\0'))) bad(`${w} idea ${n}`, `${l} quote is not in the source`); });
+  if (!b.author || !b.url || !b.color || !b.editions?.length) bad(b.id, 'author, url, color and editions are required');
+  unique(b.id, b.chapters.flatMap(ch => [ch.id, ...ch.concepts.map(c => c.id)]));
+  const terms = b.chapters.flatMap(ch => ch.terms.map(w => w.id));
+  unique(`${b.id} terms`, terms);
+  for (const ch of b.chapters) {
+    if (only && from.get(ch) !== only) continue;
+    both(ch.id, ch, ['title', 'line', 'story']);
+    ch.terms.forEach(w => { slug(w.id, w.id); both(`term ${w.id}`, w, ['name', 'def']); inChapter(`term ${w.id}`, ch, w.p); });
+    for (const c of ch.concepts) {
+      const w = `${ch.id}/${c.id}`;
+      slug(w, c.id);
+      both(w, c, ['title', 'line', 'story']);
+      inChapter(w, ch, c.p);
+      c.terms.forEach(x => { if (!terms.includes(x) && !only) bad(w, `unknown term "${x}"`); });
+      both(`${w} quiz`, c.quiz, ['q', 'why']);
+      c.quiz.options.forEach((o, i) => both(`${w} quiz option ${i}`, { o }, ['o']));
+      if (!c.quiz.options[c.quiz.answer]) bad(w, 'quiz answer does not exist');
+      unique(`${w} cards`, c.cards.map(k => k.id));
+      c.cards.forEach(k => both(`${w} card ${k.id}`, k, ['q', 'a']));
+      if (c.scene) both(`${w} scene`, c.scene, ['title']);
+      c.ideas.forEach((i, n) => {
+        const at = `${w} idea ${n}`;
+        both(at, i, ['group', 'label', 'text', 'quote']);
+        inChapter(at, ch, i.p);
+        for (const l of b.editions) {
+          const q = i.quote?.[l] || '', pages = [].concat(i.p).map(p => text(b, p));
+          quotes++; words += q.split(/\s+/).length;
+          if (q.split(/\s+/).length > 30) bad(at, 'quote is over 30 words; keep quotes short');
+          if (pages.includes(null)) bad(at, `no source text for page ${i.p}`);
+          else if (!q || !pages.join('').includes(flat(q))) bad(at, `quote is not on page ${i.p}: "${q.slice(0, 60)}"`);
+        }
+      });
     }
   }
 }
 errors.forEach(e => console.error('✗ ' + e));
-console.log(`${BOOKS.length} books, ${quotes} quotes checked, ${errors.length} problems`);
+console.log(`${BOOKS.length} books, ${quotes} quotes checked (${words} words), ${errors.length} problems`);
 process.exit(errors.length ? 1 : 0);

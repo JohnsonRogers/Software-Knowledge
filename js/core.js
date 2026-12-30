@@ -1,5 +1,7 @@
 // Shared helpers: language, saved progress, safe text.
 const BOOKS = [];
+// Each chapter lives in its own file and joins its book with chapter('book-id', {...})
+const chapter = (id, ch) => BOOKS.find(b => b.id === id).chapters.push(ch);
 
 const store = {
   key: 'bookshelf-v1',
@@ -23,15 +25,27 @@ const UI = {
   chaptersDone: ['{0} of {1} understood', '{0} sur {1} compris'],
   bigPicture: ['The big picture', 'Vue d’ensemble'],
   mapHelp: ['Tap a branch to unfold it. Tap an idea to go to it.', 'Touchez une branche pour la déplier. Touchez une idée pour y aller.'],
+  chapters: ['Chapters', 'Chapitres'],
+  chapterN: ['Chapter {0}', 'Chapitre {0}'],
   path: ['Take it one concept at a time', 'Avancez un concept à la fois'],
+  cases: ['Case studies', 'Études de cas'],
+  isCase: ['Case study', 'Étude de cas'],
+  terms: ['Words to know', 'Les mots à connaître'],
+  allTerms: ['Open the glossary ({0} words)', 'Ouvrir le glossaire ({0} mots)'],
+  findTerm: ['Find a word', 'Chercher un mot'],
+  noTerm: ['No word matches', 'Aucun mot trouvé'],
+  whatIs: ['What does “{0}” mean?', 'Que veut dire « {0} » ?'],
+  page: ['p. {0} (PDF page {1})', 'p. {0} (page {1} du PDF)'],
   open: ['Open this concept', 'Ouvrir ce concept'],
   depth: ['How deep?', 'Quelle profondeur ?'],
   levels: [['10 seconds', 'Like I’m 5', 'The ideas', 'The book'], ['10 secondes', 'Comme à 5 ans', 'Les idées', 'Le livre']],
+  levelsCase: [['10 seconds', 'The story', 'The lessons', 'The book'], ['10 secondes', 'L’histoire', 'Les leçons', 'Le livre']],
   story: ['This picture is ours, made to help you remember. It is not in the book.', 'Cette image est de nous, pour vous aider à retenir. Elle n’est pas dans le livre.'],
   proof: ['Where the book says it', 'Où le livre le dit'],
   ours: ['Our translation', 'Notre traduction'],
   original: ['Original wording', 'Texte original'],
-  readAt: ['Read it in the book', 'À lire dans le livre'],
+  site: ['The book’s website', 'Le site du livre'],
+  fullText: ['For the author’s full explanation, open the book here:', 'Pour l’explication complète de l’auteur, ouvrez le livre ici :'],
   passages: ['The passages behind this page', 'Les passages derrière cette page'],
   check: ['Quick check', 'Petit test'],
   right: ['Yes.', 'Oui.'], wrong: ['Not quite.', 'Pas tout à fait.'],
@@ -46,7 +60,11 @@ const UI = {
   nextDue: ['Next cards on {0}.', 'Prochaines cartes le {0}.'],
   practice: ['Practise them all anyway', 'Tout revoir quand même'],
   seeConcept: ['See the concept', 'Voir le concept'],
-  play: ['Play', 'Lancer'],
+  allKinds: ['Questions and words', 'Questions et mots'], onlyIdeas: ['Questions only', 'Questions seulement'], onlyTerms: ['Words only', 'Mots seulement'],
+  allChapters: ['All chapters', 'Tous les chapitres'],
+  more: ['Another round', 'Une autre série'],
+  roundDone: ['Round finished', 'Série terminée'],
+  step: ['Next', 'Suivant'], restart: ['Start again', 'Recommencer'],
   missing: ['That page does not exist', 'Cette page n’existe pas'],
 };
 const L = () => (store.data.lang === 'fr' ? 1 : 0);
