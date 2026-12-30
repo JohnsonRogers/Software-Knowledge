@@ -37,7 +37,11 @@ for (const b of BOOKS) {
   unique(b.id, b.chapters.flatMap(ch => [ch.id, ...ch.concepts.map(c => c.id)]));
   const terms = b.chapters.flatMap(ch => ch.terms.map(w => w.id));
   unique(`${b.id} terms`, terms);
+  if (!only) b.parts.forEach((x, i) => both(`${b.id} part ${i}`, x, ['title', 'line']));
   for (const ch of b.chapters) {
+    const f = b.flow[ch.id], where = `${b.id} main map ${ch.id}`;
+    if (!f || !b.parts.some(x => x.chapters.includes(ch.id))) bad(where, 'is missing');
+    else { both(where, f, ['q', 'a']); inChapter(where, ch, f.p); if (f.next) both(where, f, ['next']); }
     if (only && from.get(ch) !== only) continue;
     both(ch.id, ch, ['title', 'line', 'story']);
     ch.terms.forEach(w => { slug(w.id, w.id); both(`term ${w.id}`, w, ['name', 'def']); inChapter(`term ${w.id}`, ch, w.p); });

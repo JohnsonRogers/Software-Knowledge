@@ -35,7 +35,7 @@
     main.innerHTML = `<section class="hero" style="--c:${esc(b.color)}"><h1>${esc(tr(b.title))}</h1>
         <p>${rich(tr(b.line))}</p>
         <p class="small">${esc(b.author)}. ${esc(b.edition)} <a href="${esc(b.url)}">${t('site')}</a></p></section>
-      <section><h2>${t('bigPicture')}</h2>${paras(b.story)}<p><a class="btn" href="#terms-${b.id}">${t('allTerms', termsOf(b).length)}</a></p>
+      <section><h2>${t('bigPicture')}</h2>${paras(b.story)}<p class="row"><a class="btn" href="#map-${b.id}">${t('mainMap')}</a> <a href="#terms-${b.id}">${t('allTerms', termsOf(b).length)}</a></p>
         <p class="small">${t('mapHelp')}</p><div id="map"></div></section>
       <section><h2>${t('chapters')}</h2><p class="small">${progress(b)}</p>
         <ol class="path">${b.chapters.map(ch => `<li class="${ch.concepts.every(c => D.done[doneKey(b, c)]) ? 'done' : ''}"><a href="${link(b, ch)}">
@@ -46,6 +46,40 @@
       leaves: [{ label: `**${t('open')}**`, go: () => go(link(b, ch)) },
         ...ch.concepts.map(c => ({ label: tr(c.title), go: () => go(link(b, c)) }))],
     })) });
+  }
+
+  // The whole book as one unfolding story: question, answer, concepts, then what it leads to
+  let recall = false;
+  function mainMap(b) {
+    main.innerHTML = `<section class="hero slim" style="--c:${esc(b.color)}"><p class="small"><a href="${link(b)}">${esc(tr(b.title))}</a></p>
+        <h1>${t('mainMap')}</h1><p>${t('mainMapText')}</p></section>
+      <div class="depth two">${[['read', false], ['recall', true]].map(([k, v]) => `<button type="button" data-recall="${v ? 1 : ''}" aria-pressed="${v === recall}">${t(k)}</button>`).join('')}</div>
+      <section class="journey"><p>${t(recall ? 'recallHelp' : 'readHelp')}</p>${b.parts.map((part, i) => {
+        const list = b.chapters.filter(ch => part.chapters.includes(ch.id));
+        return list.length ? `<h2>${t('part', i + 1)}. ${esc(tr(part.title))}</h2><p class="small">${rich(tr(part.line))}</p>${list.map(ch => {
+          const f = b.flow[ch.id];
+          return `<div class="stop"><h3><a href="${link(b, ch)}">${ch.n}. ${esc(tr(ch.title))}</a></h3><p class="big">${rich(tr(f.q))}</p>
+            ${recall ? `<button type="button" class="reveal">${t('showAnswer')}</button>` : ''}
+            <p class="reply" ${recall ? 'hidden' : ''}>${rich(tr(f.a))} <span class="small">${pages(b, ch, f.p)}</span></p>
+            <div data-ch="${ch.id}"></div></div>
+            ${f.next && ch !== b.chapters.at(-1) ? `<p class="then">${rich(tr(f.next))}</p>` : ''}`;
+        }).join('')}` : '';
+      }).join('')}</section>`;
+    for (const el of main.querySelectorAll('[data-ch]')) {
+      const ch = b.chapters.find(x => x.id === el.dataset.ch);
+      mindmap(el, { root: tr(ch.title), branches: ch.concepts.map(c => ({
+        label: tr(c.title), hide: recall, leaves: [{ label: tr(c.line), go: () => go(link(b, c)) }] })) });
+    }
+    $('.depth').onclick = e => {
+      if (e.target.dataset.recall === undefined) return;
+      recall = !!e.target.dataset.recall;
+      const y = scrollY; mainMap(b); scrollTo(0, y);
+    };
+    $('.journey').onclick = e => {
+      if (!e.target.classList.contains('reveal')) return;
+      e.target.nextElementSibling.hidden = false;
+      e.target.remove();
+    };
   }
 
   function chapterPage(b, ch) {
@@ -244,10 +278,11 @@
 
     const [, bid, cid] = hash.match(/^book-(.+?)(?:--(.+))?$/) || [];
     const b = BOOKS.find(x => x.id === bid), c = b && all(b).find(x => x.id === cid), ch = b?.chapters.find(x => x.id === cid);
-    const words = BOOKS.find(x => 'terms-' + x.id === hash);
+    const words = BOOKS.find(x => 'terms-' + x.id === hash), whole = BOOKS.find(x => 'map-' + x.id === hash);
     if (hash === 'review') { if (last !== 'review') queue = null; review(); }
     else if (hash === 'home') home();
     else if (words) glossary(words);
+    else if (whole) mainMap(whole);
     else if (c) concept(b, c);
     else if (ch) chapterPage(b, ch);
     else if (b && !cid) book(b);

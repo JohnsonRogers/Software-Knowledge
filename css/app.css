@@ -2,6 +2,9 @@
 @font-face{font-family:HyperMono;src:url(../fonts/hyperlegible-mono.woff2);font-weight:200 800;font-display:swap}
 :root{color-scheme:light;--bg:#fff;--ink:#17171f;--soft:#5b5b69;--line:#d9d9e0;--band:#ffc933;--blue:#2436d9;--on:#fff;--yes:#0b7a4b;--no:#c42b1c;--tint:92%;--edge:45%}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#17171f;--ink:#f3f2ee;--soft:#b4b3bf;--line:#3b3b49;--band:#5c4600;--blue:#a9b4ff;--on:#17171f;--yes:#5fd6a0;--no:#ff9184;--tint:22%;--edge:68%}}
+/* a host page can force a theme */
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#17171f;--soft:#5b5b69;--line:#d9d9e0;--band:#ffc933;--blue:#2436d9;--on:#fff;--yes:#0b7a4b;--no:#c42b1c;--tint:92%;--edge:45%}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17171f;--ink:#f3f2ee;--soft:#b4b3bf;--line:#3b3b49;--band:#5c4600;--blue:#a9b4ff;--on:#17171f;--yes:#5fd6a0;--no:#ff9184;--tint:22%;--edge:68%}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Hyper,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ol,ul,blockquote{margin:0 0 .7em}
@@ -64,6 +67,17 @@ blockquote{margin-left:0;padding:14px 16px;background:color-mix(in srgb,var(--in
 .branch li button{border:0;min-height:44px;padding:4px 8px;font-weight:400;font-size:16px;line-height:1.3;text-align:inherit;background:none}
 .branch li button:hover{text-decoration:underline}
 @media(max-width:720px){.map{--narrow:1;display:block}.root{text-align:left}.side{margin:14px 0 0 40px;justify-items:start;text-align:left}}
+
+/* main mind map */
+.row{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;max-width:none}
+.depth.two{grid-template-columns:repeat(2,minmax(0,220px))}
+.journey h2{margin-top:44px;font-size:clamp(26px,4vw,36px)}
+.stop{border:2px solid var(--line);border-radius:12px;padding:20px clamp(14px,3vw,28px)}
+.stop h3{margin-bottom:.5em}.stop .big{margin-bottom:.4em}.reply{font-size:18px}
+.then{position:relative;margin:0 auto;padding:44px 16px;text-align:center;font-weight:600;font-size:18px;max-width:34em}
+.then::before,.then::after{content:"";position:absolute;left:50%;height:34px;border-left:3px solid var(--ink)}
+.then::before{top:0}.then::after{bottom:0}
+.branch>.hide{min-width:120px;text-align:center;border-style:dashed}
 
 /* animated scene */
 .scene{max-width:620px;margin:20px 0}

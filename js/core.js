@@ -24,6 +24,14 @@ const UI = {
   homeTitle: ['Which book today?', 'Quel livre aujourd’hui ?'],
   chaptersDone: ['{0} of {1} understood', '{0} sur {1} compris'],
   bigPicture: ['The big picture', 'Vue d’ensemble'],
+  mainMap: ['Main mind map', 'La grande carte mentale'],
+  mainMapText: ['The whole book on one page. Each chapter answers a question, and its answer raises the next one.',
+    'Tout le livre sur une page. Chaque chapitre répond à une question, et sa réponse amène la suivante.'],
+  read: ['View', 'Voir'], recall: ['Recall', 'Se souvenir'],
+  readHelp: ['Tap a concept to see it in one sentence. Tap the sentence to open it.', 'Touchez un concept pour le voir en une phrase. Touchez la phrase pour l’ouvrir.'],
+  recallHelp: ['Answer each question in your head, name the concepts, then tap to check.', 'Répondez de tête à chaque question, nommez les concepts, puis touchez pour vérifier.'],
+  showAnswer: ['Show the answer', 'Voir la réponse'],
+  part: ['Part {0}', 'Partie {0}'],
   mapHelp: ['Tap a branch to unfold it. Tap an idea to go to it.', 'Touchez une branche pour la déplier. Touchez une idée pour y aller.'],
   chapters: ['Chapters', 'Chapitres'],
   chapterN: ['Chapter {0}', 'Chapitre {0}'],
@@ -69,8 +77,13 @@ const UI = {
 };
 const L = () => (store.data.lang === 'fr' ? 1 : 0);
 const t = (k, ...a) => a.reduce((s, v, i) => s.replace(`{${i}}`, v), UI[k][L()]);
+// French keeps ? ! : ; » and « on the same line as their word
+const glue = x => (Array.isArray(x) ? x.map(glue) : typeof x === 'string' ? x.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : x);
 // Book text is written as {en, fr}
-const tr = v => (v && typeof v === 'object' && !Array.isArray(v) ? v[store.data.lang] : v) ?? '';
+const tr = v => {
+  const x = (v && typeof v === 'object' && !Array.isArray(v) ? v[store.data.lang] : v) ?? '';
+  return store.data.lang === 'fr' ? glue(x) : x;
+};
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // Tiny inline format for book text: **bold** and `code`
