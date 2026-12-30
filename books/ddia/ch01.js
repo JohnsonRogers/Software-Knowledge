@@ -80,6 +80,7 @@ chapter('ddia', {
   concepts: [
     {
       id: 'data-system', p: [3, 6],
+      link: { en: 'first, see what you are building', fr: 'd’abord, voir ce que l’on construit' },
       title: { en: 'Your app is a data system', fr: 'Votre application est un système de données' },
       line: {
         en: 'When you connect a database, a cache and a search index, you have built a new data system, and its promises are now your job.',
@@ -163,6 +164,7 @@ chapter('ddia', {
     },
     {
       id: 'faults', p: [6, 10],
+      link: { en: 'it must survive trouble', fr: 'il doit survivre aux pannes' },
       title: { en: 'Faults are not failures', fr: 'Un défaut n’est pas une défaillance' },
       line: {
         en: 'Parts will break. A reliable system stops a broken part from becoming a broken service.',
@@ -247,6 +249,7 @@ chapter('ddia', {
     },
     {
       id: 'load', p: [10, 13],
+      link: { en: 'it must survive growth', fr: 'il doit survivre à la croissance' },
       title: { en: 'Describe the load first', fr: 'Décrire d’abord la charge' },
       line: {
         en: '“Is it scalable?” means nothing on its own. Ask: if **this number** grows, what do we do?',
@@ -292,6 +295,7 @@ chapter('ddia', {
     },
     {
       id: 'twitter-timelines', kind: 'case', p: [11, 13],
+      parent: 'load', link: { en: 'for example, at Twitter', fr: 'par exemple, chez Twitter' },
       title: { en: 'How Twitter builds your home timeline', fr: 'Comment Twitter construit votre fil d’accueil' },
       line: {
         en: 'Do the work when a tweet is **read**, or when it is **written**? Twitter tried one, moved to the other, and ended up mixing both.',
@@ -368,6 +372,7 @@ chapter('ddia', {
     },
     {
       id: 'percentiles', p: [13, 17],
+      parent: 'load', link: { en: 'then measure how it copes', fr: 'puis mesurer comment il tient' },
       title: { en: 'Measure the slow ones, not the average', fr: 'Mesurez les lents, pas la moyenne' },
       line: {
         en: 'An average hides the users who are waiting. **Percentiles** show them.',
@@ -437,6 +442,7 @@ chapter('ddia', {
     },
     {
       id: 'amazon-slowest', kind: 'case', p: 15,
+      parent: 'percentiles', link: { en: 'for example, at Amazon', fr: 'par exemple, chez Amazon' },
       title: { en: 'Why Amazon cares about the slowest 1 in 1,000', fr: 'Pourquoi Amazon s’occupe du plus lent sur 1 000' },
       line: {
         en: 'The slowest requests often belong to the best customers, so Amazon sets targets for them, but only up to a point.',
@@ -497,6 +503,7 @@ chapter('ddia', {
     },
     {
       id: 'coping-with-load', p: [17, 18],
+      parent: 'load', link: { en: 'once measured, you can act', fr: 'une fois mesurée, on peut agir' },
       title: { en: 'Bigger machine or more machines?', fr: 'Une plus grosse machine, ou plus de machines ?' },
       line: {
         en: 'Scale **up** (one stronger machine), **out** (many machines), or mix the two. No recipe fits everyone.',
@@ -574,6 +581,7 @@ chapter('ddia', {
     },
     {
       id: 'maintainability', p: [18, 22],
+      link: { en: 'it must survive the years', fr: 'il doit survivre aux années' },
       title: { en: 'Be kind to whoever comes next', fr: 'Pensez à ceux qui viendront après' },
       line: {
         en: 'Most of the cost of software comes **after** it is built. Make it easy to run, easy to understand and easy to change.',

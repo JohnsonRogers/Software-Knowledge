@@ -16,11 +16,14 @@ BOOKS.push({
   // How the book unfolds. Pages: p for the answer, and the link to the next chapter follows the author's own transitions
   // (p. 23, 64, 1, 145, 193 and 216, 218, 267, 312, 375 and 385, 430, 387).
   parts: [
-    { chapters: ['ch1', 'ch2', 'ch3', 'ch4'], title: { en: 'Foundations', fr: 'Les fondations' },
+    { chapters: ['ch1', 'ch2', 'ch3', 'ch4'], link: { en: 'start with the ideas behind them all', fr: 'd’abord, les idées communes à tous' },
+      title: { en: 'Foundations', fr: 'Les fondations' },
       line: { en: 'Ideas that hold on one machine or on many.', fr: 'Des idées valables sur une machine comme sur plusieurs.' } },
-    { chapters: ['ch5', 'ch6', 'ch7', 'ch8', 'ch9'], title: { en: 'Distributed data', fr: 'Les données distribuées' },
+    { chapters: ['ch5', 'ch6', 'ch7', 'ch8', 'ch9'], link: { en: 'then spread over several machines', fr: 'puis répartir sur plusieurs machines' },
+      title: { en: 'Distributed data', fr: 'Les données distribuées' },
       line: { en: 'What changes when several machines store and serve the data.', fr: 'Ce qui change quand plusieurs machines stockent et servent les données.' } },
-    { chapters: ['ch10', 'ch11', 'ch12'], title: { en: 'Derived data', fr: 'Les données dérivées' },
+    { chapters: ['ch10', 'ch11', 'ch12'], link: { en: 'then combine several systems', fr: 'puis combiner plusieurs systèmes' },
+      title: { en: 'Derived data', fr: 'Les données dérivées' },
       line: { en: 'How to join several data systems into one coherent application.', fr: 'Comment réunir plusieurs systèmes de données en une application cohérente.' } },
   ],
   flow: {

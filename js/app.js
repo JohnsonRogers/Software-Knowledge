@@ -2,7 +2,6 @@
   const main = document.getElementById('main');
   const $ = q => main.querySelector(q);
   const D = store.data;
-  const go = hash => { location.hash = hash; };
   const link = (b, c) => `#book-${b.id}${c ? '--' + c.id : ''}`;
   const doneKey = (b, c) => `${b.id}/${c.id}`;
   const progress = (b, list = all(b)) => t('chaptersDone', list.filter(c => D.done[doneKey(b, c)]).length, list.length);
@@ -14,7 +13,6 @@
     const [x, y] = [].concat(p), span = n => (y && y !== x ? `${x + n}–${y + n}` : x + n);
     return `${t('chapterN', ch.n)}, ${t('page', span(0), span(b.pdfOffset))}`;
   };
-  let pendingIdea = null; // idea to open once the concept page is drawn
 
   // ---------- shelf ----------
   function home() {
@@ -28,57 +26,43 @@
   // ---------- one book, then one chapter ----------
   const tile = (b, c) => `<li class="${D.done[doneKey(b, c)] ? 'done' : ''}"><a href="${link(b, c)}">
     <b>${esc(tr(c.title))}</b>${c.kind === 'case' ? `<em>${t('isCase')}</em>` : ''}<span>${rich(tr(c.line))}</span></a></li>`;
-  const jump = (b, c, n) => () => { pendingIdea = n; D.level = 3; go(link(b, c)); };
 
   function book(b) {
     const cases = all(b).filter(c => c.kind === 'case');
     main.innerHTML = `<section class="hero" style="--c:${esc(b.color)}"><h1>${esc(tr(b.title))}</h1>
         <p>${rich(tr(b.line))}</p>
         <p class="small">${esc(b.author)}. ${esc(b.edition)} <a href="${esc(b.url)}">${t('site')}</a></p></section>
-      <section><h2>${t('bigPicture')}</h2>${paras(b.story)}<p class="row"><a class="btn" href="#map-${b.id}">${t('mainMap')}</a> <a href="#terms-${b.id}">${t('allTerms', termsOf(b).length)}</a></p>
-        <p class="small">${t('mapHelp')}</p><div id="map"></div></section>
+      <section><h2>${t('bigPicture')}</h2>${paras(b.story)}<p class="row"><a class="btn" href="#map-${b.id}">${t('mainMap')}</a> <a href="#terms-${b.id}">${t('allTerms', termsOf(b).length)}</a></p></section>
       <section><h2>${t('chapters')}</h2><p class="small">${progress(b)}</p>
         <ol class="path">${b.chapters.map(ch => `<li class="${ch.concepts.every(c => D.done[doneKey(b, c)]) ? 'done' : ''}"><a href="${link(b, ch)}">
           <b>${ch.n}. ${esc(tr(ch.title))}</b><span>${rich(tr(ch.line))}</span><span>${progress(b, ch.concepts)}</span></a></li>`).join('')}</ol></section>
       <section><h2>${t('cases')}</h2><ol class="path">${cases.map(c => tile(b, c)).join('')}</ol></section>`;
-    mindmap($('#map'), { root: tr(b.title), branches: b.chapters.map(ch => ({
-      label: `${ch.n}. ${tr(ch.title)}`,
-      leaves: [{ label: `**${t('open')}**`, go: () => go(link(b, ch)) },
-        ...ch.concepts.map(c => ({ label: tr(c.title), go: () => go(link(b, c)) }))],
-    })) });
   }
 
-  // The whole book as one unfolding story: question, answer, concepts, then what it leads to
+  // ---------- mind maps ----------
+  // Concepts nest under the concept they grow out of, inside their chapter
+  const branches = (b, ch, parent) => ch.concepts.filter(c => c.parent === parent).map(c => ({
+    label: tr(c.title), level: 3, link: tr(c.link), note: tr(c.line), href: link(b, c), open: t('open'), kids: branches(b, ch, c.id) }));
+
   let recall = false;
   function mainMap(b) {
     main.innerHTML = `<section class="hero slim" style="--c:${esc(b.color)}"><p class="small"><a href="${link(b)}">${esc(tr(b.title))}</a></p>
         <h1>${t('mainMap')}</h1><p>${t('mainMapText')}</p></section>
-      <div class="depth two">${[['read', false], ['recall', true]].map(([k, v]) => `<button type="button" data-recall="${v ? 1 : ''}" aria-pressed="${v === recall}">${t(k)}</button>`).join('')}</div>
-      <section class="journey"><p>${t(recall ? 'recallHelp' : 'readHelp')}</p>${b.parts.map((part, i) => {
-        const list = b.chapters.filter(ch => part.chapters.includes(ch.id));
-        return list.length ? `<h2>${t('part', i + 1)}. ${esc(tr(part.title))}</h2><p class="small">${rich(tr(part.line))}</p>${list.map(ch => {
-          const f = b.flow[ch.id];
-          return `<div class="stop"><h3><a href="${link(b, ch)}">${ch.n}. ${esc(tr(ch.title))}</a></h3><p class="big">${rich(tr(f.q))}</p>
-            ${recall ? `<button type="button" class="reveal">${t('showAnswer')}</button>` : ''}
-            <p class="reply" ${recall ? 'hidden' : ''}>${rich(tr(f.a))} <span class="small">${pages(b, ch, f.p)}</span></p>
-            <div data-ch="${ch.id}"></div></div>
-            ${f.next && ch !== b.chapters.at(-1) ? `<p class="then">${rich(tr(f.next))}</p>` : ''}`;
-        }).join('')}` : '';
-      }).join('')}</section>`;
-    for (const el of main.querySelectorAll('[data-ch]')) {
-      const ch = b.chapters.find(x => x.id === el.dataset.ch);
-      mindmap(el, { root: tr(ch.title), branches: ch.concepts.map(c => ({
-        label: tr(c.title), hide: recall, leaves: [{ label: tr(c.line), go: () => go(link(b, c)) }] })) });
-    }
+      <section class="wide"><div class="depth two">${[['read', false], ['recall', true]].map(([k, v]) => `<button type="button" data-recall="${v ? 1 : ''}" aria-pressed="${v === recall}">${t(k)}</button>`).join('')}</div>
+      <p>${rich(t(recall ? 'recallHelp' : 'mapHelp'))}</p><div id="map"></div></section>`;
+    const parts = b.parts.map(x => ({ label: tr(x.title), level: 1, note: tr(x.line), link: tr(x.link),
+      kids: b.chapters.filter(ch => x.chapters.includes(ch.id)).map(ch => {
+        const f = b.flow[ch.id];
+        return { label: `${ch.n}. ${tr(ch.title)}`, level: 2, link: tr(f.q), next: tr(f.next), href: link(b, ch), open: t('open'),
+          note: `${tr(f.a)} (${pages(b, ch, f.p)})`, kids: branches(b, ch) };
+      }) })).filter(x => x.kids.length);
+    mindmap($('#map'), { label: tr(b.title), level: 0, kids: parts }, { tall: true, hide: recall ? 3 : undefined, start: recall ? 2 : 1,
+      levels: [{ label: t('vParts'), level: 1 }, { label: t('vChapters'), level: 2 }, { label: t('vConcepts'), level: 3 },
+        ...(recall ? [] : [{ label: t('vAll'), level: 3, notes: true }])] });
     $('.depth').onclick = e => {
       if (e.target.dataset.recall === undefined) return;
       recall = !!e.target.dataset.recall;
-      const y = scrollY; mainMap(b); scrollTo(0, y);
-    };
-    $('.journey').onclick = e => {
-      if (!e.target.classList.contains('reveal')) return;
-      e.target.nextElementSibling.hidden = false;
-      e.target.remove();
+      mainMap(b);
     };
   }
 
@@ -86,15 +70,13 @@
     main.innerHTML = `<section class="hero slim" style="--c:${esc(b.color)}">
         <p class="small"><a href="${link(b)}">${esc(tr(b.title))}</a> · ${pages(b, ch, ch.p)}</p>
         <h1>${esc(tr(ch.title))}</h1><p>${rich(tr(ch.line))}</p></section>
-      <section>${paras(ch.story)}<p class="small">${t('mapHelp')}</p><div id="map"></div></section>
+      <section>${paras(ch.story)}</section>
+      <section class="wide"><p class="small">${rich(t('mapHelp'))}</p><div id="map"></div></section>
       <section><h2>${t('path')}</h2><p class="small">${progress(b, ch.concepts)}</p>
         <ol class="path">${ch.concepts.map(c => tile(b, c)).join('')}</ol></section>
       <section><h2>${t('terms')}</h2>${wordList(b, ch.terms.map(w => ({ ...w, ch })))}</section>`;
-    mindmap($('#map'), { root: tr(ch.title), branches: ch.concepts.map(c => ({
-      label: tr(c.title),
-      leaves: [{ label: `**${t('open')}**`, go: () => go(link(b, c)) },
-        ...c.ideas.map((i, n) => ({ label: tr(i.label), go: jump(b, c, n) }))],
-    })) });
+    mindmap($('#map'), { label: tr(ch.title), level: 0, kids: branches(b, ch) },
+      { start: 0, levels: [{ label: t('vConcepts'), level: 3 }, { label: t('vAll'), level: 3, notes: true }] });
   }
 
   // ---------- glossary ----------
@@ -127,12 +109,20 @@
       <p class="small">${pages(b, chapterOf(b, c), i.p)}</p>`;
   };
 
+  // Where this concept sits in the chapter's tree
+  const near = (b, ch, c) => {
+    const step = (x, how) => `<a href="${link(b, x)}">${esc(tr(x.title))}</a>${how ? ` (${rich(how)})` : ''}`;
+    const up = ch.concepts.find(x => x.id === c.parent), down = ch.concepts.filter(x => x.parent === c.id);
+    return (up ? `<p class="small">${t('comesFrom')}: ${step(up, tr(c.link))}</p>` : '')
+      + (down.length ? `<p class="small">${t('leadsTo')}: ${down.map(x => step(x, tr(x.link))).join(' · ')}</p>` : '');
+  };
+
   function concept(b, c) {
     const list = all(b), at = list.indexOf(c), next = list[at + 1], ch = chapterOf(b, c), isCase = c.kind === 'case';
     const words = termsOf(b).filter(w => c.terms.includes(w.id));
     main.innerHTML = `<section class="hero slim" style="--c:${esc(b.color)}">
         <p class="small"><a href="${link(b)}">${esc(tr(b.title))}</a> · <a href="${link(b, ch)}">${t('chapterN', ch.n)}</a>${isCase ? ` · ${t('isCase')}` : ''}</p>
-        <h1>${esc(tr(c.title))}</h1></section>
+        <h1>${esc(tr(c.title))}</h1>${near(b, ch, c)}</section>
       <div class="depth" role="group" aria-label="${t('depth')}">${t(isCase ? 'levelsCase' : 'levels').map((n, i) =>
         `<button type="button" data-level="${i + 1}">${n}</button>`).join('')}</div>
       <section id="level"></section>
@@ -158,10 +148,15 @@
         c.ideas.forEach((i, k) => {
           const label = tr(i.group);
           let g = groups.find(x => x.label === label);
-          if (!g) groups.push(g = { label, open: true, leaves: [] });
-          g.leaves.push({ label: tr(i.label), go: () => openIdea(k) });
+          if (!g) groups.push(g = { label, level: 1, kids: [] });
+          g.kids.push({ label: tr(i.label), level: 2, note: tr(i.text), href: `#idea-${k}`, open: t('proof') });
         });
-        mindmap($('#map'), { root: tr(c.title), branches: groups });
+        mindmap($('#map'), { label: tr(c.title), level: 0, kids: groups }, { start: 1, levels: [
+          { label: t('vBranches'), level: 1 }, { label: t('vIdeas'), level: 2 }, { label: t('vAll'), level: 2, notes: true }] });
+        $('#map').addEventListener('click', e => {
+          const a = e.target.closest('a');
+          if (a) { e.preventDefault(); openIdea(a.hash.slice(6)); }
+        });
       }
       if (n === 4) {
         box.innerHTML = `<p>${t('fullText')}</p><p class="big">${pages(b, ch, c.p)}</p>
@@ -186,7 +181,6 @@
       if (ok) { D.done[doneKey(b, c)] = 1; store.save(); }
     };
     showLevel(D.level);
-    if (pendingIdea !== null) { openIdea(pendingIdea); pendingIdea = null; }
   }
 
   // ---------- flash cards ----------
@@ -268,7 +262,6 @@
   let last = null;
   function render() {
     const hash = location.hash.slice(1) || 'home';
-    if (hash === 'main') return main.focus();
     document.documentElement.lang = D.lang;
     document.querySelector('[data-nav=home]').textContent = t('shelf');
     document.querySelector('[data-nav=review]').textContent = t('review');
@@ -291,6 +284,7 @@
     last = hash;
   }
   document.getElementById('lang').onclick = () => { D.lang = D.lang === 'fr' ? 'en' : 'fr'; store.save(); render(); };
+  document.querySelector('.skip').onclick = e => { e.preventDefault(); main.focus(); };
   addEventListener('hashchange', render);
   render();
 }

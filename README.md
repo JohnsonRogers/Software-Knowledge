@@ -6,8 +6,8 @@ Books are added only when chosen by the owner. On the shelf: *Designing Data-Int
 
 ## What each book gets
 
-- **A book page and a page per chapter**, each with an unfolding mind map.
-- **A main mind map** of the whole book: each chapter answers a question that leads to the next. A Recall mode hides the answers.
+- **A main mind map** of the whole book, as a tree: book, parts, chapters, concepts, and the key idea of each. Words on every line say how one leads to the next. A Recall mode hides the cards.
+- **A page per chapter and per concept**, each with its own tree.
 - **Four depths per concept**: 10 seconds, like I'm 5, the ideas (mind map, each idea with the passage behind it), and the book (exact pages, printed and PDF).
 - **Case studies** told step by step.
 - **An animated scene** you can operate, where a concept has something to show.

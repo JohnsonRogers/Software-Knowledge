@@ -37,7 +37,7 @@ for (const b of BOOKS) {
   unique(b.id, b.chapters.flatMap(ch => [ch.id, ...ch.concepts.map(c => c.id)]));
   const terms = b.chapters.flatMap(ch => ch.terms.map(w => w.id));
   unique(`${b.id} terms`, terms);
-  if (!only) b.parts.forEach((x, i) => both(`${b.id} part ${i}`, x, ['title', 'line']));
+  if (!only) b.parts.forEach((x, i) => both(`${b.id} part ${i}`, x, ['title', 'line', 'link']));
   for (const ch of b.chapters) {
     const f = b.flow[ch.id], where = `${b.id} main map ${ch.id}`;
     if (!f || !b.parts.some(x => x.chapters.includes(ch.id))) bad(where, 'is missing');
@@ -50,6 +50,8 @@ for (const b of BOOKS) {
       slug(w, c.id);
       both(w, c, ['title', 'line', 'story']);
       inChapter(w, ch, c.p);
+      both(w, c, ['link']);
+      if (c.parent && !ch.concepts.slice(0, ch.concepts.indexOf(c)).some(x => x.id === c.parent)) bad(w, `parent "${c.parent}" must be an earlier concept of the chapter`);
       c.terms.forEach(x => { if (!terms.includes(x) && !only) bad(w, `unknown term "${x}"`); });
       both(`${w} quiz`, c.quiz, ['q', 'why']);
       c.quiz.options.forEach((o, i) => both(`${w} quiz option ${i}`, { o }, ['o']));
